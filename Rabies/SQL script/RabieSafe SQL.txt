@@ -1,0 +1,104 @@
+-- ============================================================
+--  RabieSafe Database
+--  Database: rabies_db
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS `rabies_db`
+  DEFAULT CHARACTER SET utf8mb4
+  DEFAULT COLLATE utf8mb4_general_ci;
+
+USE `rabies_db`;
+
+-- ------------------------------------------------------------
+--  USERS
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `users` (
+  `id`              INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `username`        VARCHAR(50)  NOT NULL,
+  `email`           VARCHAR(100) NOT NULL,
+  `password`        VARCHAR(255) NOT NULL,
+  `profile_name`    VARCHAR(100) DEFAULT NULL,
+  `profile_picture` LONGTEXT     DEFAULT NULL,   -- file path OR raw BLOB
+  `bio`             TEXT         DEFAULT NULL,
+  `status`          ENUM('pending','active','banned') NOT NULL DEFAULT 'pending',
+  `followers`       INT UNSIGNED NOT NULL DEFAULT 0,
+  `followings`      INT UNSIGNED NOT NULL DEFAULT 0,
+  `posts`           INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_username` (`username`),
+  UNIQUE KEY `uq_email`    (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
+--  POSTS
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `posts` (
+  `post_id`       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `username`      VARCHAR(50)  NOT NULL,
+  `photo`         LONGBLOB     DEFAULT NULL,
+  `description`   TEXT         DEFAULT NULL,
+  `location`      VARCHAR(255) DEFAULT NULL,
+  `symptoms_text` TEXT         DEFAULT NULL,
+  `likes`         INT UNSIGNED NOT NULL DEFAULT 0,
+  `comments`      INT UNSIGNED NOT NULL DEFAULT 0,
+  `status`        ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `time_stamp`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`post_id`),
+  KEY `idx_posts_username` (`username`),
+  KEY `idx_posts_status`   (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
+--  POST IMAGES  (multiple images per post)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `post_images` (
+  `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `post_id`    INT UNSIGNED NOT NULL,
+  `photo`      LONGBLOB     DEFAULT NULL,
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_post_images_post_id` (`post_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
+--  COMMENTS
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `comments` (
+  `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `post_id`      INT UNSIGNED NOT NULL,
+  `commentername` VARCHAR(50) NOT NULL,
+  `comment_text` TEXT         NOT NULL,
+  `time_stamp`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_comments_post_id` (`post_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
+--  LIKES
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `likes` (
+  `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `post_id`    INT UNSIGNED NOT NULL,
+  `user_id`    INT UNSIGNED DEFAULT NULL,   -- optional, kept for compatibility
+  `likername`  VARCHAR(50)  DEFAULT NULL,
+  `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_like` (`post_id`, `likername`),
+  KEY `idx_likes_post_id` (`post_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
+--  FOLLOWINGS
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `followings` (
+  `id`        INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `username`  VARCHAR(50) NOT NULL,   -- the follower
+  `following` VARCHAR(50) NOT NULL,   -- the person being followed
+  `created_at` DATETIME   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_follow` (`username`, `following`),
+  KEY `idx_followings_username`  (`username`),
+  KEY `idx_followings_following` (`following`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,2 @@
+so let me have a scenario to further illustrate what a bucket sort is kunyari meron kang piso net and puno na ung hulugan ng barya and you want to sort it para sa mga ppnta sa compshop mo na magpapapalit ng barya we Nakita mo all sorts of barya sa collector mo like 1 , 5, 10, 20
+kkha ka ng apat na buckets and ilalabel mo isa isa with its respected barya and then u sort the coins so that if may magpapapalit ng buo nilang pera mas madali na
